@@ -1,0 +1,9 @@
+# Word temporary lock files
+~$*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node (if added later)
+node_modules/
