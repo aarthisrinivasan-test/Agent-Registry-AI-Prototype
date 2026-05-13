@@ -287,12 +287,12 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div class="admin-outer">
     <div class="sub-tabbar">
-      <button class="sub-tab active" id="subtab-usage" onclick="showSubTab('usage')">📊 Usage &amp; Cost</button>
-      <button class="sub-tab" id="subtab-inventory" onclick="showSubTab('inventory')">📋 Inventory</button>
+      <button class="sub-tab" id="subtab-usage" onclick="showSubTab('usage')">📊 Usage &amp; Cost</button>
+      <button class="sub-tab active" id="subtab-inventory" onclick="showSubTab('inventory')">📋 Inventory</button>
     </div>
 
     <!-- Usage & Cost -->
-    <div id="subview-usage" class="sub-view active">
+    <div id="subview-usage" class="sub-view">
       <div class="period-bar">
         <button class="period-btn" id="period-daily" onclick="setPeriod('daily')">Daily</button>
         <button class="period-btn active" id="period-weekly" onclick="setPeriod('weekly')">Weekly</button>
@@ -344,7 +344,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <!-- Inventory -->
-    <div id="subview-inventory" class="sub-view">
+    <div id="subview-inventory" class="sub-view active">
       <div class="section-label">Platform sync</div>
       <div class="sync-grid">
         <div class="sync-card"><div class="sync-plat">All platforms</div><a class="sync-count admin-count-link" href="#" onclick="resetAdmin();return false">40</a><div class="sync-meta">total agents</div></div>
