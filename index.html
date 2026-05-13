@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Registry · Docusign</title>
+<style>
+:root{--blue:#26ABE2;--blue-dark:#1482B4;--blue-faint:#F0F9FE;--navy:#1A3C5E;--ink:#1A1F36;--ink-mid:#4A5568;--ink-light:#718096;--border:#E2E8F0;--surface:#FFFFFF;--bg:#F8FAFC;--green:#2F855A;--green-bg:#F0FFF4;--amber:#B7791F;--amber-bg:#FFFBEB;--red:#C53030;--red-bg:#FFF5F5;--gray-chip:#EDF2F7}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+a{color:var(--blue-dark);text-decoration:none}a:hover{text-decoration:underline;color:var(--navy)}
+button{font-family:inherit;cursor:pointer}
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--navy);height:52px;display:flex;align-items:center;padding:0 32px;position:sticky;top:0;z-index:200}
+.topbar-logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo-text{display:flex;flex-direction:column}
+.logo-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.2px;line-height:1.15}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.55);line-height:1.2}
+.topbar-spacer{flex:1}
+.topbar-user{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.75);font-size:13px}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.tabbar{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;padding:0 32px;position:sticky;top:52px;z-index:199}
+.tab-btn{background:none;border:none;color:var(--ink-light);font-size:13.5px;font-weight:500;padding:0 24px;height:44px;display:flex;align-items:center;gap:7px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s,border-color .15s;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}.tab-btn.active{color:var(--navy);font-weight:700;border-bottom-color:var(--blue)}
+.page-head{background:#fff;border-bottom:1px solid var(--border);padding:28px 32px 0}
+.page-head-inner{max-width:1240px;margin:0 auto}
+.page-head h1{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.page-head p{font-size:13px;color:var(--ink-light)}
+.search-wrap{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0 14px;gap:10px;max-width:560px;transition:border-color .15s;margin-top:18px}
+.search-wrap:focus-within{border-color:var(--blue);background:#fff}
+.search-wrap svg{color:var(--ink-light);flex-shrink:0}
+.search-wrap input{border:none;background:none;outline:none;font-size:14px;color:var(--ink);width:100%;padding:11px 0}
+.search-wrap input::placeholder{color:var(--ink-light)}
+.search-hints{display:flex;gap:6px;flex-wrap:wrap;padding:12px 0 18px}
+.hint-pill{background:none;border:1px solid var(--border);color:var(--ink-mid);font-size:12px;padding:4px 12px;border-radius:20px;transition:all .12s}
+.hint-pill:hover{border-color:var(--blue);color:var(--blue-dark);background:var(--blue-faint)}
+.inner{max-width:1240px;margin:0 auto;padding:24px 32px}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-label{font-size:12px;color:var(--ink-light);font-weight:500;margin-right:4px}
+.chip{background:none;border:1px solid var(--border);color:var(--ink-mid);font-size:12.5px;padding:5px 13px;border-radius:20px;transition:all .12s}
+.chip:hover{border-color:var(--blue);color:var(--blue-dark)}.chip.on{background:var(--blue-faint);border-color:var(--blue);color:var(--navy);font-weight:600}
+.filter-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.result-info{margin-left:auto;font-size:12px;color:var(--ink-light)}
+.stats-strip{display:flex;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px}
+.stat-cell{flex:1;border-right:1px solid var(--border);text-align:center}
+.stat-cell:last-child{border-right:none}
+.stat-num{font-size:22px;font-weight:700;color:var(--navy)}
+.stat-lbl{font-size:11.5px;color:var(--ink-light);margin-top:1px}
+.stat-link{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px;text-decoration:none;height:100%;transition:background .12s}
+.stat-link:hover{background:var(--blue-faint);text-decoration:none}
+.stat-link:hover .stat-num{color:var(--blue-dark)!important}.stat-link:hover .stat-lbl{color:var(--blue-dark)}
+.stat-cell-plain{padding:14px 20px}
+.agent-list{display:flex;flex-direction:column;gap:6px}
+.agent-row{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 20px;display:flex;align-items:flex-start;gap:16px;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.agent-row:hover{border-color:var(--blue);box-shadow:0 2px 12px rgba(38,171,226,.10)}
+.agent-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;margin-top:1px}
+.agent-body{flex:1;min-width:0}
+.agent-row-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.agent-row-name{font-size:14.5px;font-weight:600;color:var(--ink);flex:1;min-width:0}
+.badge-row{display:flex;gap:5px;flex-shrink:0;align-items:center}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px}
+.tag-glean{background:#EEF2FF;color:#4338CA}.tag-google{background:#F0FFF4;color:#276749}
+.tag-custom{background:#E8F8FF;color:#065F80}.tag-snow{background:#F5F3FF;color:#5B21B6}
+.tag-active{background:var(--green-bg);color:var(--green)}.tag-pilot{background:var(--amber-bg);color:var(--amber)}
+.tag-review{background:var(--amber-bg);color:var(--amber)}.tag-archived{background:var(--gray-chip);color:var(--ink-light)}
+.agent-desc{font-size:13px;color:var(--ink-light);line-height:1.55;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:640px;margin-bottom:8px}
+.agent-meta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.meta-piece{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-light)}
+.meta-divider{width:3px;height:3px;border-radius:50%;background:var(--border)}
+.run-count{font-weight:600;color:var(--ink-mid)}
+.open-link{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--blue-dark);white-space:nowrap;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.open-link:hover{color:var(--navy);text-decoration:none}
+.open-link svg{transition:transform .15s}.agent-row:hover .open-link svg{transform:translateX(2px)}
+/* Slide-over */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.35);z-index:500}
+.overlay.open{display:block}
+.panel{position:fixed;top:0;right:-480px;width:460px;height:100vh;background:#fff;box-shadow:-4px 0 32px rgba(0,0,0,.1);overflow-y:auto;transition:right .25s cubic-bezier(.4,0,.2,1);z-index:501;display:flex;flex-direction:column}
+.panel.open{right:0}
+.panel-head{padding:24px 24px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:1}
+.panel-close{background:none;border:none;color:var(--ink-light);font-size:18px;cursor:pointer;float:right;padding:2px 4px;border-radius:4px;transition:color .12s}
+.panel-close:hover{color:var(--ink)}
+.panel-icon{font-size:28px;margin-bottom:10px}.panel-name{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.panel-badges{display:flex;gap:5px;flex-wrap:wrap}
+.panel-body{padding:22px 24px;flex:1}
+.panel-section{margin-bottom:22px}
+.panel-section-title{font-size:11px;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.panel-desc{font-size:13.5px;color:var(--ink-mid);line-height:1.65}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-cell{background:var(--bg);border-radius:6px;padding:10px 12px}
+.detail-cell-lbl{font-size:10.5px;font-weight:600;color:var(--ink-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.detail-cell-val{font-size:13px;font-weight:600;color:var(--ink)}
+.usage-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12.5px;color:var(--ink-mid)}
+.usage-row strong{color:var(--ink)}
+.bar-bg{background:var(--border);border-radius:100px;height:5px;overflow:hidden;margin-bottom:12px}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),#1482B4)}
+.panel-actions{padding:16px 24px 24px;border-top:1px solid var(--border);display:flex;gap:12px;align-items:center}
+.btn-primary{background:var(--navy);color:#fff;border:none;padding:9px 20px;border-radius:6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:background .15s}
+.btn-primary:hover{background:var(--blue-dark)}
+.act-link{font-size:13px;color:var(--ink-light);background:none;border:none;transition:color .12s;padding:0 4px}
+.act-link:hover{color:var(--ink)}
+/* Admin */
+.admin-outer{max-width:1240px;margin:0 auto;padding:24px 32px}
+.sub-tabbar{display:flex;gap:2px;margin-bottom:24px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px;width:fit-content}
+.sub-tab{background:none;border:none;padding:7px 20px;border-radius:6px;font-size:13px;font-weight:500;color:var(--ink-mid);transition:all .15s;cursor:pointer}
+.sub-tab.active{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sub-tab:hover:not(.active){color:var(--ink)}
+.period-bar{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;width:fit-content;margin-bottom:20px}
+.period-btn{background:#fff;border:none;border-right:1px solid var(--border);padding:7px 20px;font-size:13px;font-weight:500;color:var(--ink-mid);cursor:pointer;transition:all .12s}
+.period-btn:last-child{border-right:none}
+.period-btn.active{background:var(--navy);color:#fff;font-weight:600}
+.period-btn:hover:not(.active){background:var(--blue-faint);color:var(--navy)}
+.usage-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.usage-kpi{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 18px}
+.usage-kpi-lbl{font-size:11.5px;color:var(--ink-light);margin-bottom:5px}
+.usage-kpi-val{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:2px}
+.usage-kpi-sub{font-size:11.5px;color:var(--ink-light)}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.input-sm{border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s}
+.input-sm:focus{border-color:var(--blue)}
+.select-sm{border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12.5px;color:var(--ink-mid);background:#fff;cursor:pointer}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.link-btn{background:none;border:none;color:var(--blue-dark);font-size:13px;font-weight:500;transition:color .12s}
+.link-btn:hover{color:var(--navy)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px}
+.data-table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.data-table thead th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.7px;padding:11px 14px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table thead th.sort-btn{cursor:pointer}.data-table thead th.sort-btn:hover{color:var(--navy)}
+.data-table tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+.data-table tbody tr:last-child{border-bottom:none}
+.data-table tbody tr:hover{background:var(--blue-faint)}
+.data-table td{padding:11px 14px;vertical-align:middle;font-size:13px}
+.td-name{font-weight:600;color:var(--ink)}.td-name a{color:inherit}.td-name a:hover{color:var(--blue-dark);text-decoration:none}
+.td-sub{font-size:11.5px;color:var(--ink-light);margin-top:2px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-owner{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-mid)}
+.td-runs{font-weight:700;color:var(--ink)}.td-cost{font-weight:700;color:var(--navy)}.td-date{font-size:12px;color:var(--ink-light)}
+.row-actions{display:flex;gap:12px}
+.row-link{background:none;border:none;font-size:12px;color:var(--ink-light);transition:color .12s}
+.row-link:hover{color:var(--ink)}.row-link.danger:hover{color:var(--red)}
+.section-label{font-size:11px;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.sync-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.admin-count-link{display:block;text-decoration:none;transition:color .15s;cursor:pointer}
+.admin-count-link:hover{color:var(--blue-dark)}
+.sync-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 18px}
+.sync-plat{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.sync-count{font-size:26px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.sync-meta{font-size:11.5px;color:var(--ink-light)}
+.sync-ok{color:var(--green);font-weight:600}.sync-warn{color:var(--amber);font-weight:600}
+.cost-chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:#F0FFF4;color:#276749}
+.cost-chip.mid{background:#FFFBEB;color:#B7791F}.cost-chip.high{background:#FFF5F5;color:#C53030}
+/* Exec */
+.exec-outer{max-width:1240px;margin:0 auto;padding:24px 32px}
+.exec-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.exec-kpi{background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px}
+.exec-kpi-lbl{font-size:11.5px;color:var(--ink-light);margin-bottom:6px}
+.exec-kpi-val{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:3px}
+.exec-kpi-delta{font-size:12px}.up{color:var(--green)}.dn{color:var(--red)}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px}
+.chart-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.h-bar-list{display:flex;flex-direction:column;gap:9px}
+.h-bar-row{display:flex;align-items:center;gap:10px}
+.h-bar-lbl{font-size:12px;color:var(--ink-mid);width:168px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-bar-track{flex:1;height:7px;background:var(--border);border-radius:10px;overflow:hidden}
+.h-bar-fill{height:100%;border-radius:10px;background:var(--blue);opacity:.85}
+.h-bar-val{font-size:12px;font-weight:600;color:var(--ink-mid);width:48px;text-align:right;flex-shrink:0}
+.donut-layout{display:flex;align-items:center;gap:20px}
+.legend-list{display:flex;flex-direction:column;gap:9px}
+.leg-row{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.leg-name{color:var(--ink-mid);flex:1}.leg-val{font-weight:700;color:var(--ink)}
+.sparkline-wrap{height:72px;position:relative}.sparkline-svg{width:100%;height:100%}
+.spark-months{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-light);margin-top:6px}
+.leaderboard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:16px}
+.lb-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px}
+.lb-table{width:100%;border-collapse:collapse}
+.lb-table th{font-size:11px;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.7px;text-align:left;padding:0 12px 8px}
+.lb-table td{padding:9px 12px;border-top:1px solid var(--border);font-size:13px}
+.lb-table tr:first-child td{border-top:none}
+.lb-rank{font-size:12px;font-weight:700;color:var(--border);width:22px}
+.lb-runs{font-weight:700;color:var(--navy)}.lb-cost{color:var(--ink-mid)}.lb-save{color:var(--green);font-weight:600}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.bottom-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px}
+.bottom-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px}
+.gov-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gov-lbl{font-size:13px;color:var(--ink-mid)}.gov-pct{font-size:13px;font-weight:700;color:var(--ink)}
+.gov-bar-bg{height:5px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.gov-bar-fill{height:100%;border-radius:10px}
+.alert-banner{background:var(--amber-bg);border:1px solid #FBD38D;border-radius:6px;padding:10px 14px;font-size:12.5px;color:var(--amber);margin-top:8px}
+.highlight-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.highlight-item:last-child{border-bottom:none;padding-bottom:0}
+.hi-icon{font-size:20px;flex-shrink:0}
+.hi-title{font-size:13px;font-weight:600;color:var(--ink)}.hi-body{font-size:12px;color:var(--ink-light);margin-top:2px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:11px 18px;border-radius:7px;font-size:13px;font-weight:500;opacity:0;transform:translateY(12px);transition:all .25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+.view{display:none}.view.active{display:block}
+.sub-view{display:none}.sub-view.active{display:block}
+@media(max-width:900px){.exec-kpi-row{grid-template-columns:repeat(2,1fr)}.charts-grid,.bottom-grid{grid-template-columns:1fr}.sync-grid{grid-template-columns:repeat(2,1fr)}.usage-kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.topbar{padding:0 16px}.inner,.admin-outer,.exec-outer{padding:16px}.panel{width:100%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <a href="#" class="topbar-logo" onclick="return false">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style="margin-right:2px">
+      <circle cx="11" cy="7" r="3" fill="white"/>
+      <circle cx="5.5" cy="16" r="2.2" fill="white" opacity=".7"/>
+      <circle cx="11" cy="16" r="2.2" fill="white" opacity=".7"/>
+      <circle cx="16.5" cy="16" r="2.2" fill="white" opacity=".7"/>
+      <line x1="11" y1="10" x2="5.5" y2="13.8" stroke="white" stroke-width="1.1" opacity=".45"/>
+      <line x1="11" y1="10" x2="11" y2="13.8" stroke="white" stroke-width="1.1" opacity=".45"/>
+      <line x1="11" y1="10" x2="16.5" y2="13.8" stroke="white" stroke-width="1.1" opacity=".45"/>
+    </svg>
+    <div class="logo-text"><span class="logo-name">Docusign</span><span class="logo-sub">Agent Registry</span></div>
+  </a>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user"><div class="avatar">AS</div>Aarthi S.</div>
+</header>
+
+<div class="tabbar">
+  <button class="tab-btn active" id="tab-discover" onclick="show('discover')"><span>🔍</span> Discover</button>
+  <button class="tab-btn" id="tab-admin" onclick="show('admin')"><span>⚙️</span> Admin</button>
+  <button class="tab-btn" id="tab-exec" onclick="show('exec')"><span>📊</span> Executive Summary</button>
+</div>
+
+<!-- DISCOVER -->
+<div id="view-discover" class="view active">
+  <div class="page-head">
+    <div class="page-head-inner">
+      <h1>Find an AI Agent</h1>
+      <p>Search across Glean, Google Gems, ServiceNow, and internal CrewAI agents</p>
+      <div class="search-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="q" type="text" placeholder='Try "contract analysis", "case triage", "performance review"…' oninput="renderDiscover()">
+      </div>
+      <div class="search-hints">
+        <button class="hint-pill" onclick="setQ('renewal prep')">renewal prep</button>
+        <button class="hint-pill" onclick="setQ('case triage')">case triage</button>
+        <button class="hint-pill" onclick="setQ('performance review')">performance review</button>
+        <button class="hint-pill" onclick="setQ('contract analysis')">contract analysis</button>
+        <button class="hint-pill" onclick="setQ('data quality')">data quality</button>
+        <button class="hint-pill" onclick="setQ('recruiting')">recruiting</button>
+      </div>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="stats-strip">
+      <div class="stat-cell" style="padding:0"><a class="stat-link" href="#" onclick="resetAllFilters();return false" title="Show all agents"><div class="stat-num">40</div><div class="stat-lbl">Total agents</div></a></div>
+      <div class="stat-cell" style="padding:0"><a class="stat-link" href="#" onclick="filterByPlat('Glean');return false"><div class="stat-num" style="color:#4338CA">17</div><div class="stat-lbl">Glean</div></a></div>
+      <div class="stat-cell" style="padding:0"><a class="stat-link" href="#" onclick="filterByPlat('Google');return false"><div class="stat-num" style="color:#276749">7</div><div class="stat-lbl">Google Gems</div></a></div>
+      <div class="stat-cell" style="padding:0"><a class="stat-link" href="#" onclick="filterByPlat('Custom');return false"><div class="stat-num" style="color:#065F80">13</div><div class="stat-lbl">Custom / CrewAI</div></a></div>
+      <div class="stat-cell" style="padding:0;border-right:none"><a class="stat-link" href="#" onclick="filterByPlat('ServiceNow');return false"><div class="stat-num" style="color:#5B21B6">3</div><div class="stat-lbl">ServiceNow</div></a></div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Platform</span>
+      <button class="chip on" data-g="plat" data-v="all" onclick="pick(this,'plat')">All</button>
+      <button class="chip" data-g="plat" data-v="Glean" onclick="pick(this,'plat')">Glean</button>
+      <button class="chip" data-g="plat" data-v="Google" onclick="pick(this,'plat')">Google Gems</button>
+      <button class="chip" data-g="plat" data-v="Custom" onclick="pick(this,'plat')">Custom</button>
+      <button class="chip" data-g="plat" data-v="ServiceNow" onclick="pick(this,'plat')">ServiceNow</button>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Area</span>
+      <button class="chip on" data-g="dept" data-v="all" onclick="pick(this,'dept')">All</button>
+      <button class="chip" data-g="dept" data-v="Global Sales" onclick="pick(this,'dept')">Sales</button>
+      <button class="chip" data-g="dept" data-v="DTS" onclick="pick(this,'dept')">DTS</button>
+      <button class="chip" data-g="dept" data-v="Finance" onclick="pick(this,'dept')">Finance</button>
+      <button class="chip" data-g="dept" data-v="People" onclick="pick(this,'dept')">People</button>
+      <button class="chip" data-g="dept" data-v="Growth" onclick="pick(this,'dept')">Growth</button>
+      <div class="filter-sep"></div>
+      <button class="chip on" data-g="stat" data-v="all" onclick="pick(this,'stat')">All Status</button>
+      <button class="chip" data-g="stat" data-v="Active" onclick="pick(this,'stat')">Active</button>
+      <button class="chip" data-g="stat" data-v="Pilot" onclick="pick(this,'stat')">Pilot</button>
+      <span class="result-info" id="result-info">40 agents</span>
+    </div>
+    <div class="agent-list" id="agent-list"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="view-admin" class="view">
+  <div class="page-head">
+    <div class="page-head-inner" style="padding-bottom:20px">
+      <h1>Admin</h1>
+      <p>Usage metrics, token spend, hosting cost, and agent inventory across all platforms</p>
+    </div>
+  </div>
+  <div class="admin-outer">
+    <div class="sub-tabbar">
+      <button class="sub-tab active" id="subtab-usage" onclick="showSubTab('usage')">📊 Usage &amp; Cost</button>
+      <button class="sub-tab" id="subtab-inventory" onclick="showSubTab('inventory')">📋 Inventory</button>
+    </div>
+
+    <!-- Usage & Cost -->
+    <div id="subview-usage" class="sub-view active">
+      <div class="period-bar">
+        <button class="period-btn" id="period-daily" onclick="setPeriod('daily')">Daily</button>
+        <button class="period-btn active" id="period-weekly" onclick="setPeriod('weekly')">Weekly</button>
+        <button class="period-btn" id="period-monthly" onclick="setPeriod('monthly')">Monthly</button>
+      </div>
+      <div class="usage-kpi-row">
+        <div class="usage-kpi"><div class="usage-kpi-lbl">Active Users</div><div class="usage-kpi-val" id="uk-users">—</div><div class="usage-kpi-sub" id="uk-users-sub">—</div></div>
+        <div class="usage-kpi"><div class="usage-kpi-lbl">Total Runs</div><div class="usage-kpi-val" id="uk-runs">—</div><div class="usage-kpi-sub" id="uk-runs-sub">—</div></div>
+        <div class="usage-kpi"><div class="usage-kpi-lbl">Token Spend</div><div class="usage-kpi-val" id="uk-spend">—</div><div class="usage-kpi-sub" id="uk-spend-sub">—</div></div>
+        <div class="usage-kpi"><div class="usage-kpi-lbl">Avg Cost / Run</div><div class="usage-kpi-val" id="uk-cpr">—</div><div class="usage-kpi-sub" id="uk-cpr-sub">—</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="input-sm" style="width:240px" id="usage-q" type="text" placeholder="🔍  Search agents…" oninput="renderUsage()">
+        <select class="select-sm" id="usage-plat" onchange="renderUsage()">
+          <option value="all">All platforms</option>
+          <option value="Glean">Glean</option>
+          <option value="Google">Google Gems</option>
+          <option value="Custom">Custom / CrewAI</option>
+          <option value="ServiceNow">ServiceNow</option>
+        </select>
+        <select class="select-sm" id="usage-dept" onchange="renderUsage()">
+          <option value="all">All areas</option>
+          <option value="Global Sales">Sales</option>
+          <option value="DTS">DTS</option>
+          <option value="Finance">Finance</option>
+          <option value="People">People</option>
+          <option value="Growth">Growth</option>
+        </select>
+        <div class="toolbar-right">
+          <span style="font-size:12px;color:var(--ink-light)"><span class="live-dot"></span>Live data</span>
+          <button class="link-btn" onclick="toast('📥 Usage report sent to your email')">Export CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr>
+            <th>Agent</th><th>Platform</th><th>Area</th><th>Model</th>
+            <th class="sort-btn" onclick="sortUsage('users')">Active Users ↕</th>
+            <th class="sort-btn" onclick="sortUsage('runs')">Runs ↕</th>
+            <th>Input Tokens</th><th>Output Tokens</th>
+            <th class="sort-btn" onclick="sortUsage('cost')">Token Cost ↕</th>
+            <th>Hosting Cost</th>
+            <th class="sort-btn" onclick="sortUsage('total')">Total Cost ↕</th>
+            <th>Cost / Run</th><th>Status</th>
+          </tr></thead>
+          <tbody id="usage-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inventory -->
+    <div id="subview-inventory" class="sub-view">
+      <div class="section-label">Platform sync</div>
+      <div class="sync-grid">
+        <div class="sync-card"><div class="sync-plat">All platforms</div><a class="sync-count admin-count-link" href="#" onclick="resetAdmin();return false">40</a><div class="sync-meta">total agents</div></div>
+        <div class="sync-card"><div class="sync-plat">Glean <span class="sync-ok" style="font-size:11px">● Live</span></div><a class="sync-count admin-count-link" href="#" onclick="filterAdminCard('Glean');return false">17</a><div class="sync-meta">agents · synced 14 min ago</div></div>
+        <div class="sync-card"><div class="sync-plat">Google Gems <span class="sync-ok" style="font-size:11px">● Live</span></div><a class="sync-count admin-count-link" href="#" onclick="filterAdminCard('Google');return false">7</a><div class="sync-meta">agents · synced 2 hrs ago</div></div>
+        <div class="sync-card"><div class="sync-plat">Custom / CrewAI <span class="sync-warn" style="font-size:11px">⚠ Partial</span></div><a class="sync-count admin-count-link" href="#" onclick="filterAdminCard('Custom');return false">13</a><div class="sync-meta">agents · 2 missing owner</div></div>
+        <div class="sync-card"><div class="sync-plat">ServiceNow <span class="sync-ok" style="font-size:11px">● Live</span></div><a class="sync-count admin-count-link" href="#" onclick="filterAdminCard('ServiceNow');return false">3</a><div class="sync-meta">agents · synced 1 hr ago</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="input-sm" style="width:240px" id="admin-q" type="text" placeholder="🔍  Search agents…" oninput="renderAdmin()">
+        <select class="select-sm" id="admin-plat" onchange="renderAdmin()">
+          <option value="all">All platforms</option><option value="Glean">Glean</option>
+          <option value="Google">Google Gems</option><option value="Custom">Custom</option><option value="ServiceNow">ServiceNow</option>
+        </select>
+        <select class="select-sm" id="admin-stat" onchange="renderAdmin()">
+          <option value="all">All statuses</option><option value="Active">Active</option>
+          <option value="Pilot">Pilot</option><option value="In Review">In Review</option>
+        </select>
+        <div class="toolbar-right">
+          <span style="font-size:12px;color:var(--ink-light)"><span class="live-dot"></span>40 agents indexed</span>
+          <button class="link-btn" onclick="toast('↻ Sync initiated…')">↻ Sync all</button>
+          <button class="link-btn" onclick="toast('📥 CSV sent to your email')">Export CSV</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr>
+          <th><input type="checkbox" style="cursor:pointer"></th>
+          <th>Agent</th><th>Platform</th><th>Area</th><th>Owner</th>
+          <th>Status</th><th>Runs (30d)</th><th>Monthly Cost</th><th>Updated</th><th></th>
+        </tr></thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div id="view-exec" class="view">
+  <div class="page-head">
+    <div class="page-head-inner" style="padding-bottom:20px;display:flex;align-items:flex-end;justify-content:space-between">
+      <div><h1>Executive Summary</h1><p>High-level AI agent adoption, spend, and ROI at Docusign — May 2026</p></div>
+      <div style="display:flex;gap:10px;padding-bottom:4px">
+        <select class="select-sm"><option>Last 30 days</option><option>Last 90 days</option><option>Last 12 months</option></select>
+        <button class="link-btn" style="font-size:13px" onclick="toast('📊 Executive report sent to your email')">Export report ↓</button>
+      </div>
+    </div>
+  </div>
+  <div class="exec-outer">
+    <div class="exec-kpi-row">
+      <div class="exec-kpi"><div class="exec-kpi-lbl">Agents Deployed</div><div class="exec-kpi-val">40</div><div class="exec-kpi-delta up">↑ 8 this quarter</div></div>
+      <div class="exec-kpi"><div class="exec-kpi-lbl">Monthly Active Users</div><div class="exec-kpi-val">1,247</div><div class="exec-kpi-delta up">↑ 18% MoM</div></div>
+      <div class="exec-kpi"><div class="exec-kpi-lbl">Runs This Month</div><div class="exec-kpi-val">14,832</div><div class="exec-kpi-delta up">↑ 23% MoM</div></div>
+      <div class="exec-kpi"><div class="exec-kpi-lbl">Est. Hours Saved</div><div class="exec-kpi-val">3,890</div><div class="exec-kpi-delta up">↑ 31% MoM</div></div>
+      <div class="exec-kpi"><div class="exec-kpi-lbl">Monthly AI Spend</div><div class="exec-kpi-val">$8,240</div><div class="exec-kpi-delta dn">↑ 14% — monitor</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-title">Top 8 agents by monthly runs</div><div class="h-bar-list" id="exec-chart-top"></div></div>
+      <div class="chart-card">
+        <div class="chart-title">Agent distribution by platform</div>
+        <div class="donut-layout">
+          <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0">
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#EEF2FF" stroke-width="20"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#4338CA" stroke-width="20" stroke-dasharray="122.5 166.7" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#276749" stroke-width="20" stroke-dasharray="50.4 238.8" stroke-dashoffset="-122.5" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#065F80" stroke-width="20" stroke-dasharray="93.7 195.5" stroke-dashoffset="-172.9" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#5B21B6" stroke-width="20" stroke-dasharray="21.6 267.6" stroke-dashoffset="-266.6" transform="rotate(-90 60 60)"/>
+            <text x="60" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#1A3C5E">40</text>
+            <text x="60" y="69" text-anchor="middle" font-size="9" fill="#718096">agents</text>
+          </svg>
+          <div class="legend-list">
+            <div class="leg-row"><div class="leg-dot" style="background:#4338CA"></div><span class="leg-name">Glean</span><span class="leg-val">17 (43%)</span></div>
+            <div class="leg-row"><div class="leg-dot" style="background:#065F80"></div><span class="leg-name">Custom/CrewAI</span><span class="leg-val">13 (32%)</span></div>
+            <div class="leg-row"><div class="leg-dot" style="background:#276749"></div><span class="leg-name">Google Gems</span><span class="leg-val">7 (18%)</span></div>
+            <div class="leg-row"><div class="leg-dot" style="background:#5B21B6"></div><span class="leg-name">ServiceNow</span><span class="leg-val">3 (7%)</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card"><div class="chart-title">Monthly token spend by platform ($)</div><div class="h-bar-list" id="exec-spend-chart"></div></div>
+      <div class="chart-card">
+        <div class="chart-title">Adoption trend — monthly runs</div>
+        <div class="sparkline-wrap">
+          <svg class="sparkline-svg" viewBox="0 0 400 72" preserveAspectRatio="none">
+            <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#26ABE2" stop-opacity=".2"/><stop offset="100%" stop-color="#26ABE2" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,66 L36,62 L72,57 L108,53 L145,46 L182,41 L218,34 L255,26 L291,18 L328,12 L364,7 L400,4" fill="none" stroke="#26ABE2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M0,66 L36,62 L72,57 L108,53 L145,46 L182,41 L218,34 L255,26 L291,18 L328,12 L364,7 L400,4 L400,72 L0,72 Z" fill="url(#sg)"/>
+          </svg>
+        </div>
+        <div class="spark-months"><span>Jun '25</span><span>Aug</span><span>Oct</span><span>Dec</span><span>Feb '26</span><span>Apr</span></div>
+        <div style="display:flex;gap:24px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div><div style="font-size:11px;color:var(--ink-light)">Peak month</div><div style="font-size:13.5px;font-weight:700;color:var(--ink)">Apr 2026</div></div>
+          <div><div style="font-size:11px;color:var(--ink-light)">6-month growth</div><div style="font-size:13.5px;font-weight:700;color:var(--green)">↑ 312%</div></div>
+          <div><div style="font-size:11px;color:var(--ink-light)">Avg daily runs</div><div style="font-size:13.5px;font-weight:700;color:var(--ink)">494</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="leaderboard">
+      <div class="lb-title">Agent impact leaderboard — top 12 by usage</div>
+      <table class="lb-table">
+        <thead><tr>
+          <th style="width:28px">#</th><th>Agent</th><th>Platform</th><th>Area</th>
+          <th>Runs (30d)</th><th>Users</th><th>Est. hrs saved</th><th>Monthly cost</th><th>Cost/hr saved</th>
+        </tr></thead>
+        <tbody id="exec-lb-tbody"></tbody>
+      </table>
+    </div>
+    <div class="bottom-grid">
+      <div class="bottom-card">
+        <div class="bottom-title">Governance health</div>
+        <div class="gov-row"><span class="gov-lbl">Agents with documented owner</span><span class="gov-pct">89%</span></div>
+        <div class="gov-bar-bg"><div class="gov-bar-fill" style="width:89%;background:var(--blue)"></div></div>
+        <div class="gov-row"><span class="gov-lbl">Agents with active status</span><span class="gov-pct">76%</span></div>
+        <div class="gov-bar-bg"><div class="gov-bar-fill" style="width:76%;background:#276749"></div></div>
+        <div class="gov-row"><span class="gov-lbl">Agents with usage data connected</span><span class="gov-pct">64%</span></div>
+        <div class="gov-bar-bg"><div class="gov-bar-fill" style="width:64%;background:var(--amber)"></div></div>
+        <div class="gov-row"><span class="gov-lbl">Agents reviewed in past 90 days</span><span class="gov-pct" style="color:var(--amber)">41%</span></div>
+        <div class="gov-bar-bg"><div class="gov-bar-fill" style="width:41%;background:var(--amber)"></div></div>
+        <div class="alert-banner">8 agents not reviewed in 6+ months — consider deprecating or reassigning.</div>
+      </div>
+      <div class="bottom-card">
+        <div class="bottom-title">Key highlights &amp; actions</div>
+        <div class="highlight-item"><div class="hi-icon">🏆</div><div><div class="hi-title">Performance Review agents driving peak adoption</div><div class="hi-body">Self Performance Review has 892 monthly users — highest of any agent. Full rollout from pilot recommended.</div></div></div>
+        <div class="highlight-item"><div class="hi-icon">💰</div><div><div class="hi-title">Custom/CrewAI agents account for 61% of token spend</div><div class="hi-body">AQUA and Oracle AR agents are most expensive per run. Cost optimization review recommended for Q3.</div></div></div>
+        <div class="highlight-item"><div class="hi-icon">📈</div><div><div class="hi-title">312% run growth in 6 months</div><div class="hi-body">Adoption is accelerating rapidly. IT infrastructure and token budget planning needed for Q3/Q4 scale.</div></div></div>
+        <div class="highlight-item"><div class="hi-icon">⚠️</div><div><div class="hi-title">5 active agents severely underutilized</div><div class="hi-body">Cribl POC, Test Pilot, and 3 others have fewer than 35 runs/month. Recommend review or archive.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-icon" id="p-icon"></div>
+    <div class="panel-name" id="p-name"></div>
+    <div class="panel-badges" id="p-badges"></div>
+  </div>
+  <div class="panel-body">
+    <div class="panel-section"><div class="panel-section-title">What it does</div><div class="panel-desc" id="p-desc"></div></div>
+    <div class="panel-section"><div class="panel-section-title">Details</div><div class="detail-grid" id="p-details"></div></div>
+    <div class="panel-section"><div class="panel-section-title">Usage — last 30 days</div><div id="p-usage"></div></div>
+    <div class="panel-section"><div class="panel-section-title">Cost estimate — last 30 days</div><div id="p-cost"></div></div>
+  </div>
+  <div class="panel-actions">
+    <button class="btn-primary" id="p-open-btn">Open in platform ↗</button>
+    <button class="act-link" onclick="toast('📋 Link copied to clipboard')">Copy link</button>
+    <button class="act-link" onclick="toast('⭐ Added to favourites')">☆ Favourite</button>
+  </div>
+</div>
+<div class="toast" id="toast-el"></div>
+
+<script>
+const AGENTS=[
+  {id:1,name:"Self Performance Review (Pilot)",icon:"📊",plat:"Glean",dept:"People",owner:"Krishna Malipatel",runs:5178,users:892,status:"Pilot",tags:["HR","Reviews"],updated:"Mar 25",model:"Glean AI",cpr:0.0012,tin:1400,tout:550,desc:"Helps employees draft and structure their self performance review inputs using past work context. You are responsible for the final evaluation."},
+  {id:2,name:"Self & Manager Performance Review",icon:"📋",plat:"Glean",dept:"People",owner:"Krishna Malipatel",runs:2086,users:410,status:"Pilot",tags:["HR","Reviews"],updated:"1 month ago",model:"Glean AI",cpr:0.0014,tin:1600,tout:650,desc:"Combined self and manager review workflow. Synthesizes feedback and performance data into structured review inputs."},
+  {id:3,name:"CustomerIQ",icon:"🧠",plat:"Glean",dept:"DTS",owner:"Tommie Huynh",runs:1415,users:203,status:"Active",tags:["Customer","Intelligence"],updated:"5 days ago",model:"Glean AI",cpr:0.0018,tin:2100,tout:800,desc:"360-degree customer intelligence engine synthesising UX research, NPS data, support tickets, and usage analytics into actionable insights."},
+  {id:4,name:"Product Regional Availability Agent",icon:"🌍",plat:"Glean",dept:"Global Sales",owner:"Jason Whitehead",runs:673,users:156,status:"Active",tags:["Sales","Product"],updated:"6 days ago",model:"Glean AI",cpr:0.0010,tin:1200,tout:400,desc:"Answers internal questions about Docusign feature availability by country or sales region. Reduces sales engineering escalations."},
+  {id:5,name:"Corporate AI FAQ",icon:"❓",plat:"Glean",dept:"DTS",owner:"Krishna Malipatel",runs:499,users:189,status:"Active",tags:["FAQ","AI Tools"],updated:"1 week ago",model:"Glean AI",cpr:0.0008,tin:900,tout:350,desc:"Answers questions on Glean and AskGPT — setup, usage, and best practices for Docusign AI tools."},
+  {id:6,name:"IAM Architect: Credit & Tier Simulator",icon:"💳",plat:"Glean",dept:"Global Sales",owner:"Hitha Kishore",runs:389,users:78,status:"Active",tags:["Sales","Pricing"],updated:"3 weeks ago",model:"Glean AI",cpr:0.0015,tin:1800,tout:600,desc:"Simulates IAM deal pricing by calculating tier credits and configurations. Helps sales and solutions architects quote accurately."},
+  {id:7,name:"Super Fun Data Mart Helper",icon:"🗄️",plat:"Glean",dept:"DTS",owner:"Jarrod Bender",runs:368,users:67,status:"Active",tags:["Data","Analytics"],updated:"Mar 31",model:"Glean AI",cpr:0.0011,tin:1300,tout:500,desc:"Answers questions about the Super Fun Data Mart — tables, field definitions, and query patterns for analysts."},
+  {id:8,name:"#help-navigator Agent",icon:"🧭",plat:"Glean",dept:"DTS",owner:"Dylan Taschner",runs:235,users:145,status:"Active",tags:["IT","Help"],updated:"1 month ago",model:"Glean AI",cpr:0.0009,tin:1000,tout:380,desc:"Answers questions, surfaces resources, and finds the right escalation paths across internal help channels."},
+  {id:9,name:"Momentum AI Personal Assistant",icon:"🚀",plat:"Glean",dept:"Global Sales",owner:"Adeline Javaudin",runs:177,users:89,status:"Active",tags:["Sales","EMEA"],updated:"5 days ago",model:"Glean AI",cpr:0.0013,tin:1500,tout:550,desc:"One-stop assistant for Momentum EMEA field teams — deal support, competitive intelligence, and regional GTM guidance."},
+  {id:10,name:"Goal Setting Agent",icon:"🎯",plat:"Glean",dept:"People",owner:"Pri Bagchi",runs:106,users:74,status:"Active",tags:["HR","Goals"],updated:"5 days ago",model:"Glean AI",cpr:0.0011,tin:1250,tout:480,desc:"Helps employees and managers write, review, and align OKRs and performance goals using Docusign frameworks."},
+  {id:11,name:"Sparkler",icon:"✨",plat:"Glean",dept:"People",owner:"Denise Burchell",runs:92,users:80,status:"Active",tags:["Culture"],updated:"1 month ago",model:"Glean AI",cpr:0.0008,tin:900,tout:300,desc:"Reminds you who you have thanked in Slack or emails and prompts you to send recognition to colleagues you may have overlooked."},
+  {id:12,name:"Campaign Audience Assistant",icon:"🎯",plat:"Glean",dept:"Growth",owner:"Ravina Gaur",runs:84,users:28,status:"Active",tags:["Marketing","Growth"],updated:"1 week ago",model:"Glean AI",cpr:0.0012,tin:1400,tout:500,desc:"Helps marketers build ActionIQ audiences by converting marketing briefs into precise audience targeting segments."},
+  {id:13,name:"Reporting Help Agent",icon:"📈",plat:"Glean",dept:"DTS",owner:"Gaurav Rakheja",runs:123,users:51,status:"Active",tags:["Reporting"],updated:"1 month ago",model:"Glean AI",cpr:0.0009,tin:1050,tout:390,desc:"Answers questions about standard Docusign reporting templates, metrics definitions, and how to access dashboards."},
+  {id:14,name:"Cellular Program Agent",icon:"📱",plat:"Glean",dept:"Global Sales",owner:"Miro Vaylov",runs:143,users:38,status:"Active",tags:["Product","Sales"],updated:"1 month ago",model:"Glean AI",cpr:0.0010,tin:1150,tout:420,desc:"Answers questions about cellular program offerings, eligibility, and configuration options for Docusign IAM."},
+  {id:15,name:"Docusign Real Estate Q&A",icon:"🏠",plat:"Glean",dept:"Global Sales",owner:"Denis Underwood",runs:88,users:32,status:"Active",tags:["Sales","Real Estate"],updated:"Feb 6",model:"Glean AI",cpr:0.0009,tin:1000,tout:360,desc:"Answers questions about Docusign real estate product line with an FAQ-first policy."},
+  {id:16,name:"ServiceNow Resolution Agent",icon:"🎫",plat:"Glean",dept:"DTS",owner:"Anton Sidelnikov",runs:201,users:44,status:"Active",tags:["IT","ServiceNow"],updated:"Jan 29",model:"Glean AI",cpr:0.0011,tin:1300,tout:480,desc:"Helps IT support teams triage and resolve ServiceNow tickets by surfacing relevant knowledge base articles."},
+  {id:17,name:"DataOps Quality Agent",icon:"🔍",plat:"Glean",dept:"DTS",owner:"Lakshmi Nittala",runs:145,users:19,status:"Active",tags:["Data","QA"],updated:"3 weeks ago",model:"Glean AI",cpr:0.0013,tin:1500,tout:560,desc:"Automates user story creation and test case generation for data pipelines. Reduces manual QA effort for data engineers."},
+  {id:18,name:"Case Category Assignment",icon:"🏷️",plat:"Google",dept:"DTS",owner:"Aarthi Srinivasan",runs:312,users:45,status:"Active",tags:["Support"],updated:"2 days ago",model:"Gemini Pro",cpr:0.0055,tin:1800,tout:700,desc:"Automatically suggests the correct L1 and L2 categories for support cases based on case content and historical patterns."},
+  {id:19,name:"Competitive Research",icon:"⚔️",plat:"Google",dept:"Global Sales",owner:"Aarthi Srinivasan",runs:267,users:89,status:"Active",tags:["Sales","Competitive"],updated:"3 days ago",model:"Gemini Pro",cpr:0.0072,tin:2400,tout:950,desc:"Synthesises competitive intelligence for Docusign sales pitches against key competitors."},
+  {id:20,name:"Product Owners Mapping",icon:"🗺️",plat:"Google",dept:"DTS",owner:"Aarthi Srinivasan",runs:198,users:112,status:"Active",tags:["Internal","Org"],updated:"1 week ago",model:"Gemini Pro",cpr:0.0048,tin:1600,tout:600,desc:"Identifies which product manager owns each product at Docusign and helps find the right stakeholder for feature requests."},
+  {id:21,name:"CaseCoach",icon:"🎓",plat:"Google",dept:"DTS",owner:"Jason Whitehead",runs:445,users:67,status:"Active",tags:["Support","Coaching"],updated:"4 days ago",model:"Gemini Pro",cpr:0.0065,tin:2200,tout:850,desc:"Guides support reps through complex case resolution using best practices, past resolutions, and escalation criteria."},
+  {id:22,name:"Schedule Strategist Co-Pilot",icon:"📅",plat:"Google",dept:"People",owner:"Manish Manjrekar",runs:156,users:43,status:"Active",tags:["Productivity"],updated:"2 weeks ago",model:"Gemini Pro",cpr:0.0050,tin:1700,tout:650,desc:"Acts as a high-level Chief of Staff — synthesises calendar data and suggests optimal scheduling and time allocation."},
+  {id:23,name:"Brainstormer",icon:"💡",plat:"Google",dept:"Growth",owner:"Google (Premade)",runs:891,users:340,status:"Active",tags:["Creative"],updated:"Always on",model:"Gemini Pro",cpr:0.0038,tin:1200,tout:500,desc:"Find inspiration easily — fresh ideas for campaigns, business problems, and more."},
+  {id:24,name:"Coding Partner",icon:"💻",plat:"Google",dept:"DTS",owner:"Google (Premade)",runs:634,users:210,status:"Active",tags:["Engineering"],updated:"Always on",model:"Gemini Pro",cpr:0.0090,tin:3000,tout:1200,desc:"Level up your coding skills. Technical assistant for engineering teams — code review, debugging, and learning."},
+  {id:25,name:"Finance Flux Analysis Agent",icon:"💰",plat:"Custom",dept:"Finance",owner:"Sumanta Roy",runs:142,users:28,status:"Active",tags:["Finance","Analytics"],updated:"3 weeks ago",model:"Claude Sonnet",cpr:0.045,tin:3500,tout:1400,desc:"Multi-team iterative finance variance explanation. Synthesises finance data and explains budget variances in natural language."},
+  {id:26,name:"Finance Agent for Oracle Receivables",icon:"🏦",plat:"Custom",dept:"Finance",owner:"Saravan Subbaraj",runs:198,users:18,status:"Active",tags:["Finance","Oracle"],updated:"2 weeks ago",model:"GPT-4o",cpr:0.062,tin:4200,tout:1800,desc:"Automates Oracle AR case classification and routing to reduce billing backlog caused by manual case triage."},
+  {id:27,name:"Sales DataOps Agent",icon:"⚙️",plat:"Custom",dept:"Global Sales",owner:"Hareesh Vennam",runs:256,users:14,status:"Active",tags:["Sales","DataOps"],updated:"1 week ago",model:"Claude Sonnet",cpr:0.038,tin:2800,tout:1100,desc:"Automates sales data pipeline operations, reducing data load time from 20+ hours to under 2 hours."},
+  {id:28,name:"Commerce Deal Recovery Agent",icon:"💼",plat:"Custom",dept:"DTS",owner:"Sumanta Roy",runs:187,users:23,status:"Active",tags:["Sales","Revenue"],updated:"5 days ago",model:"Claude Sonnet",cpr:0.052,tin:3800,tout:1600,desc:"Identifies at-risk low-spend and stalled deals and triggers targeted follow-up workflows."},
+  {id:29,name:"AQUA (Deal Agent)",icon:"🌊",plat:"Custom",dept:"Global Sales",owner:"Gloria Lopez",runs:312,users:67,status:"Active",tags:["Sales","Commerce"],updated:"1 week ago",model:"GPT-4o",cpr:0.078,tin:5000,tout:2200,desc:"AI-native commerce agent enabling natural language deal searching, configuration, and quoting across the Docusign catalog."},
+  {id:30,name:"HR Agent for Recruiting",icon:"👥",plat:"Custom",dept:"People",owner:"Gloria Lopez",runs:234,users:34,status:"Active",tags:["HR","Recruiting"],updated:"2 weeks ago",model:"Claude Sonnet",cpr:0.033,tin:2500,tout:1000,desc:"Automates interview coordination and candidate case management to reduce time-to-hire."},
+  {id:31,name:"DevSecOps Assistant Agent",icon:"🔒",plat:"Custom",dept:"DTS",owner:"Abhishek Jha",runs:289,users:41,status:"Active",tags:["Security","DevOps"],updated:"4 days ago",model:"Claude Sonnet",cpr:0.041,tin:3100,tout:1300,desc:"Reduces deployment friction by automating security checks, compliance validation, and pipeline approvals."},
+  {id:32,name:"AI Legal Case Agent",icon:"⚖️",plat:"Custom",dept:"Legal",owner:"Aswa Pillai",runs:178,users:15,status:"Active",tags:["Legal"],updated:"1 week ago",model:"Claude Sonnet",cpr:0.055,tin:4000,tout:1700,desc:"Classifies, summarises, and routes legal cases to reduce attorney review time."},
+  {id:33,name:"Empower Sales Support Agent",icon:"💪",plat:"Custom",dept:"Global Sales",owner:"Nitya Thiyagarajan",runs:321,users:78,status:"Active",tags:["Sales","CS"],updated:"2 days ago",model:"Claude Sonnet",cpr:0.029,tin:2200,tout:900,desc:"Provides critical insights on customer renewal risk and expansion opportunities to front-line sales support teams."},
+  {id:34,name:"Cribl POC and Onboarding",icon:"🔄",plat:"Custom",dept:"DTS",owner:"David French",runs:34,users:6,status:"In Review",tags:["Data","Infrastructure"],updated:"2 weeks ago",model:"Claude Sonnet",cpr:0.035,tin:2600,tout:1050,desc:"Automates onboarding workflows and data stream configuration using the Cribl platform."},
+  {id:35,name:"Swoogo MCT Server Connection",icon:"🎪",plat:"Custom",dept:"Growth",owner:"Tricia Williamson",runs:67,users:12,status:"Active",tags:["Events","Growth"],updated:"1 month ago",model:"Claude Sonnet",cpr:0.022,tin:1700,tout:680,desc:"Connects the MCT server to Swoogo event management platform for seamless data synchronisation."},
+  {id:36,name:"Test Pilot Agent",icon:"✈️",plat:"Custom",dept:"DTS",owner:"Dharti Vora",runs:89,users:8,status:"Pilot",tags:["Testing"],updated:"Mar 31",model:"Claude Sonnet",cpr:0.018,tin:1400,tout:550,desc:"Used for validating AI pipeline configurations and testing new agent frameworks before production rollout."},
+  {id:37,name:"Finance Flux Analysis Agent v2",icon:"📊",plat:"Custom",dept:"Finance",owner:"Sumanta Roy",runs:56,users:9,status:"Pilot",tags:["Finance"],updated:"1 week ago",model:"Claude Sonnet",cpr:0.048,tin:3600,tout:1450,desc:"v2 pilot with improved multi-quarter analysis and automated presentation generation."},
+  {id:38,name:"IT Incident Auto-Resolver",icon:"🖥️",plat:"ServiceNow",dept:"DTS",owner:"IT Ops Team",runs:445,users:230,status:"Active",tags:["IT","Automation"],updated:"1 day ago",model:"Now Assist",cpr:0.050,tin:2000,tout:800,desc:"Classifies, routes, and attempts first-touch resolution of IT incidents based on historical resolution patterns."},
+  {id:39,name:"Employee Onboarding Orchestrator",icon:"🎉",plat:"ServiceNow",dept:"People",owner:"People Ops",runs:167,users:89,status:"Active",tags:["HR","Onboarding"],updated:"3 days ago",model:"Now Assist",cpr:0.050,tin:2000,tout:800,desc:"Coordinates end-to-end onboarding: IT provisioning, HR tasks, and manager notifications for new Docusign employees."},
+  {id:40,name:"Change Request Approver",icon:"✅",plat:"ServiceNow",dept:"DTS",owner:"Change Mgmt Team",runs:223,users:45,status:"Active",tags:["IT","Governance"],updated:"2 days ago",model:"Now Assist",cpr:0.050,tin:2000,tout:800,desc:"Routes change requests to the right approvers, checks for deployment conflicts, and enforces CAB approval policies."},
+];
+
+const platTag={Glean:'tag-glean',Google:'tag-google',Custom:'tag-custom',ServiceNow:'tag-snow'};
+const statTag={Active:'tag-active',Pilot:'tag-pilot','In Review':'tag-review',Archived:'tag-archived'};
+const ownerColors=['#26ABE2','#1A6FCA','#16A34A','#D97706','#5B21B6','#B91C1C','#065F80','#276749'];
+function oColor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%ownerColors.length;return ownerColors[h]}
+function initials(n){return n.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase()}
+function fmtN(n){return n>=1000?(n/1000).toFixed(1)+'k':String(n)}
+function fmtDollar(n){return n>=1000?'$'+(n/1000).toFixed(1)+'k':n>=1?'$'+n.toFixed(2):'$'+n.toFixed(3)}
+function fmtTokens(n){return n>=1000000?(n/1000000).toFixed(2)+'M':n>=1000?(n/1000).toFixed(0)+'K':String(n)}
+
+let currentPeriod='weekly';
+let usageSortKey='cost';
+let usageSortDir=-1;
+const periodMult={daily:1/22,weekly:1/4.3,monthly:1};
+const periodLabel={daily:'today',weekly:'this week',monthly:'this month'};
+
+function periodRuns(a){return Math.max(1,Math.round(a.runs*periodMult[currentPeriod]))}
+function periodUsers(a){
+  if(currentPeriod==='daily')return Math.max(1,Math.round(a.users*0.09));
+  if(currentPeriod==='weekly')return Math.max(1,Math.round(a.users*0.45));
+  return a.users;
+}
+function periodCost(a){return periodRuns(a)*a.cpr}
+function hostingCost(a){
+  const base={Glean:0.80,Google:1.20,Custom:4.50,ServiceNow:3.00};
+  return (base[a.plat]||2)*periodMult[currentPeriod];
+}
+function totalCost(a){return periodCost(a)+hostingCost(a)}
+
+function show(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('tab-'+v).classList.add('active');
+  if(v==='admin'){renderUsage();renderAdmin()}
+  if(v==='exec'){renderExec()}
+}
+
+function showSubTab(t){
+  document.querySelectorAll('.sub-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.sub-view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('subtab-'+t).classList.add('active');
+  document.getElementById('subview-'+t).classList.add('active');
+  if(t==='usage')renderUsage();
+  if(t==='inventory')renderAdmin();
+}
+
+function setPeriod(p){
+  currentPeriod=p;
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('period-'+p).classList.add('active');
+  renderUsage();
+}
+
+let F={plat:'all',dept:'all',stat:'all'};
+let Q='';
+
+function getVisible(){
+  return AGENTS.filter(a=>{
+    if(Q){const q=Q.toLowerCase();if(![a.name,a.desc,...a.tags].some(s=>s.toLowerCase().includes(q)))return false}
+    if(F.plat!=='all'&&a.plat!==F.plat)return false;
+    if(F.dept!=='all'&&a.dept!==F.dept)return false;
+    if(F.stat!=='all'&&a.status!==F.stat)return false;
+    return true;
+  });
+}
+
+function renderDiscover(){
+  Q=document.getElementById('q').value;
+  const list=getVisible();
+  document.getElementById('result-info').textContent=list.length+' agent'+(list.length!==1?'s':'');
+  document.getElementById('agent-list').innerHTML=list.length?list.map(agentRow).join(''):'<div style="text-align:center;padding:56px 0;color:var(--ink-light)">No agents match your search or filters.</div>';
+}
+
+function agentRow(a){
+  const col=oColor(a.owner);
+  return `<div class="agent-row" onclick="openPanel(${a.id})">
+    <div class="agent-icon-wrap" style="background:${col}18">${a.icon}</div>
+    <div class="agent-body">
+      <div class="agent-row-top">
+        <span class="agent-row-name">${a.name}</span>
+        <div class="badge-row"><span class="tag ${platTag[a.plat]||'tag-custom'}">${a.plat}</span><span class="tag ${statTag[a.status]||'tag-archived'}">${a.status}</span></div>
+      </div>
+      <div class="agent-desc">${a.desc}</div>
+      <div class="agent-meta-row">
+        <span class="meta-piece"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${a.owner}</span>
+        <span class="meta-divider"></span><span class="meta-piece">${a.dept}</span>
+        <span class="meta-divider"></span><span class="meta-piece"><span class="run-count">${fmtN(a.runs)}</span>&nbsp;runs/mo</span>
+        <span class="meta-divider"></span><span class="meta-piece">${a.model}</span>
+        <a class="open-link" href="#" onclick="event.stopPropagation();openPanel(${a.id});return false">View details <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setQ(q){document.getElementById('q').value=q;Q=q;renderDiscover()}
+function pick(btn,group){
+  document.querySelectorAll(`[data-g="${group}"]`).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');F[group]=btn.dataset.v;renderDiscover();
+}
+function filterByPlat(plat){
+  show('discover');F.plat=plat;
+  document.querySelectorAll('[data-g="plat"]').forEach(b=>b.classList.toggle('on',b.dataset.v===plat));
+  renderDiscover();
+  document.getElementById('agent-list').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetAllFilters(){
+  show('discover');
+  F={plat:'all',dept:'all',stat:'all'};Q='';
+  document.getElementById('q').value='';
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v==='all'));
+  renderDiscover();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function filterAdminCard(plat){
+  document.getElementById('admin-plat').value=plat;
+  document.getElementById('admin-stat').value='all';
+  document.getElementById('admin-q').value='';
+  renderAdmin();
+  document.getElementById('admin-tbody').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetAdmin(){
+  document.getElementById('admin-plat').value='all';
+  document.getElementById('admin-stat').value='all';
+  document.getElementById('admin-q').value='';
+  renderAdmin();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openPanel(id){
+  const a=AGENTS.find(x=>x.id===id);if(!a)return;
+  document.getElementById('p-icon').textContent=a.icon;
+  document.getElementById('p-name').textContent=a.name;
+  document.getElementById('p-badges').innerHTML=`<span class="tag ${platTag[a.plat]||'tag-custom'}">${a.plat}</span><span class="tag ${statTag[a.status]||'tag-archived'}">${a.status}</span>${a.tags.map(t=>`<span class="tag" style="background:var(--gray-chip);color:var(--ink-mid)">${t}</span>`).join('')}`;
+  document.getElementById('p-desc').textContent=a.desc;
+  document.getElementById('p-details').innerHTML=`
+    <div class="detail-cell"><div class="detail-cell-lbl">Platform</div><div class="detail-cell-val">${a.plat}</div></div>
+    <div class="detail-cell"><div class="detail-cell-lbl">Business Area</div><div class="detail-cell-val">${a.dept}</div></div>
+    <div class="detail-cell"><div class="detail-cell-lbl">Owner</div><div class="detail-cell-val">${a.owner}</div></div>
+    <div class="detail-cell"><div class="detail-cell-lbl">Model</div><div class="detail-cell-val">${a.model}</div></div>
+    <div class="detail-cell"><div class="detail-cell-lbl">Last Updated</div><div class="detail-cell-val">${a.updated}</div></div>
+    <div class="detail-cell"><div class="detail-cell-lbl">Status</div><div class="detail-cell-val">${a.status}</div></div>`;
+  const maxR=Math.max(...AGENTS.map(x=>x.runs));
+  document.getElementById('p-usage').innerHTML=`
+    <div class="usage-row"><span>Monthly runs</span><strong>${a.runs.toLocaleString()}</strong></div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(a.runs/maxR*100)}%"></div></div>
+    <div class="usage-row"><span>Monthly unique users</span><strong>${a.users.toLocaleString()}</strong></div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,Math.round(a.users/400*100))}%;background:linear-gradient(90deg,#5B21B6,#7C3AED)"></div></div>`;
+  const mc=a.runs*a.cpr;
+  const hc=hostingCost(a)*4.3;
+  document.getElementById('p-cost').innerHTML=`
+    <div class="usage-row"><span>Token cost / run</span><strong>$${a.cpr.toFixed(4)}</strong></div>
+    <div class="usage-row"><span>Monthly token cost</span><strong>${fmtDollar(mc)}</strong></div>
+    <div class="usage-row"><span>Monthly hosting est.</span><strong>${fmtDollar(hc)}</strong></div>
+    <div class="usage-row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px"><span><strong>Monthly total</strong></span><strong style="color:var(--navy)">${fmtDollar(mc+hc)}</strong></div>`;
+  document.getElementById('p-open-btn').onclick=()=>toast(`Opening ${a.name} in ${a.plat}...`);
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+}
+function closePanel(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+
+function sortUsage(key){
+  if(usageSortKey===key)usageSortDir*=-1;else{usageSortKey=key;usageSortDir=-1}
+  renderUsage();
+}
+
+function renderUsage(){
+  const q=(document.getElementById('usage-q').value||'').toLowerCase();
+  const p=document.getElementById('usage-plat').value;
+  const d=document.getElementById('usage-dept').value;
+  let list=AGENTS.filter(a=>{
+    if(q&&!a.name.toLowerCase().includes(q)&&!a.owner.toLowerCase().includes(q))return false;
+    if(p!=='all'&&a.plat!==p)return false;
+    if(d!=='all'&&a.dept!==d)return false;
+    return true;
+  });
+  list=[...list].sort((a,b)=>{
+    let av,bv;
+    if(usageSortKey==='users'){av=periodUsers(a);bv=periodUsers(b)}
+    else if(usageSortKey==='runs'){av=periodRuns(a);bv=periodRuns(b)}
+    else if(usageSortKey==='cost'){av=periodCost(a);bv=periodCost(b)}
+    else{av=totalCost(a);bv=totalCost(b)}
+    return(av-bv)*usageSortDir;
+  });
+  const totalUsers=list.reduce((s,a)=>s+periodUsers(a),0);
+  const totalRuns=list.reduce((s,a)=>s+periodRuns(a),0);
+  const totalSpend=list.reduce((s,a)=>s+periodCost(a),0);
+  const avgCPR=totalRuns>0?totalSpend/totalRuns:0;
+  document.getElementById('uk-users').textContent=totalUsers.toLocaleString();
+  document.getElementById('uk-users-sub').textContent='across '+list.length+' agents '+periodLabel[currentPeriod];
+  document.getElementById('uk-runs').textContent=totalRuns.toLocaleString();
+  const dDiv=currentPeriod==='daily'?1:currentPeriod==='weekly'?7:30;
+  document.getElementById('uk-runs-sub').textContent=fmtN(Math.max(1,Math.round(totalRuns/dDiv)))+' avg per day';
+  document.getElementById('uk-spend').textContent=fmtDollar(totalSpend);
+  document.getElementById('uk-spend-sub').textContent='token spend only';
+  document.getElementById('uk-cpr').textContent='$'+avgCPR.toFixed(4);
+  document.getElementById('uk-cpr-sub').textContent='blended across all agents';
+  document.getElementById('usage-tbody').innerHTML=list.map(a=>{
+    const r=periodRuns(a),u=periodUsers(a);
+    const tc=periodCost(a),hc=hostingCost(a),tot=tc+hc;
+    const cpr2=r>0?tot/r:0;
+    const inTok=a.tin*r,outTok=a.tout*r;
+    const cls=tc>50?'cost-chip high':tc>15?'cost-chip mid':'cost-chip';
+    return `<tr>
+      <td><div class="td-name"><a href="#" onclick="openPanel(${a.id});return false">${a.icon} ${a.name}</a></div><div class="td-sub">${a.owner}</div></td>
+      <td><span class="tag ${platTag[a.plat]||'tag-custom'}">${a.plat}</span></td>
+      <td style="font-size:12.5px;color:var(--ink-mid)">${a.dept}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${a.model}</td>
+      <td class="td-runs">${u.toLocaleString()}</td>
+      <td class="td-runs">${r.toLocaleString()}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${fmtTokens(inTok)}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${fmtTokens(outTok)}</td>
+      <td><span class="${cls}">${fmtDollar(tc)}</span></td>
+      <td style="font-size:12px;color:var(--ink-mid)">${fmtDollar(hc)}</td>
+      <td class="td-cost">${fmtDollar(tot)}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">$${cpr2.toFixed(4)}</td>
+      <td><span class="tag ${statTag[a.status]||'tag-archived'}">${a.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAdmin(){
+  const q=(document.getElementById('admin-q').value||'').toLowerCase();
+  const p=document.getElementById('admin-plat').value;
+  const s=document.getElementById('admin-stat').value;
+  const list=AGENTS.filter(a=>{
+    if(q&&!a.name.toLowerCase().includes(q)&&!a.owner.toLowerCase().includes(q))return false;
+    if(p!=='all'&&a.plat!==p)return false;
+    if(s!=='all'&&a.status!==s)return false;
+    return true;
+  });
+  document.getElementById('admin-tbody').innerHTML=list.map(a=>{
+    const col=oColor(a.owner);
+    const mc=fmtDollar(a.runs*a.cpr);
+    return `<tr>
+      <td><input type="checkbox" style="cursor:pointer"></td>
+      <td><div class="td-name"><a href="#" onclick="openPanel(${a.id});return false">${a.icon} ${a.name}</a></div><div class="td-sub">${a.desc}</div></td>
+      <td><span class="tag ${platTag[a.plat]||'tag-custom'}">${a.plat}</span></td>
+      <td style="font-size:12.5px;color:var(--ink-mid)">${a.dept}</td>
+      <td><div class="td-owner"><div class="avatar" style="background:${col};width:24px;height:24px;font-size:9px">${initials(a.owner)}</div>${a.owner}</div></td>
+      <td><span class="tag ${statTag[a.status]||'tag-archived'}">${a.status}</span></td>
+      <td class="td-runs">${a.runs.toLocaleString()}</td>
+      <td class="td-cost">${mc}</td>
+      <td class="td-date">${a.updated}</td>
+      <td><div class="row-actions">
+        <button class="row-link" onclick="toast('Opening edit: ${a.name.replace(/'/g,"\\'")}')">Edit</button>
+        <button class="row-link danger" onclick="toast('Archive requested: ${a.name.replace(/'/g,"\\'")}')">Archive</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderExec(){
+  const top=[...AGENTS].sort((a,b)=>b.runs-a.runs).slice(0,8);
+  const maxR=top[0].runs;
+  document.getElementById('exec-chart-top').innerHTML=top.map(a=>`<div class="h-bar-row"><div class="h-bar-lbl">${a.icon} ${a.name.length>22?a.name.slice(0,22)+'...':a.name}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${Math.round(a.runs/maxR*100)}%"></div></div><div class="h-bar-val">${fmtN(a.runs)}</div></div>`).join('');
+  const platSpend={Glean:0,Google:0,Custom:0,ServiceNow:0};
+  AGENTS.forEach(a=>{platSpend[a.plat]=(platSpend[a.plat]||0)+a.runs*a.cpr});
+  const spendList=Object.entries(platSpend).sort((a,b)=>b[1]-a[1]);
+  const maxS=spendList[0][1];
+  const pColors={Glean:'#4338CA',Google:'#276749',Custom:'#065F80',ServiceNow:'#5B21B6'};
+  document.getElementById('exec-spend-chart').innerHTML=spendList.map(([p,s])=>`<div class="h-bar-row"><div class="h-bar-lbl">${p}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${Math.round(s/maxS*100)}%;background:${pColors[p]};opacity:.8"></div></div><div class="h-bar-val">${fmtDollar(s)}</div></div>`).join('');
+  const lb=[...AGENTS].sort((a,b)=>b.runs-a.runs).slice(0,12);
+  document.getElementById('exec-lb-tbody').innerHTML=lb.map((a,i)=>{
+    const mc=a.runs*a.cpr;
+    const hrs=Math.round(a.runs*.25);
+    const cph=hrs>0?mc/hrs:0;
+    return `<tr><td class="lb-rank">${i+1}</td><td style="font-size:13px;font-weight:600;color:var(--ink)">${a.icon} ${a.name}</td><td><span class="tag ${platTag[a.plat]||'tag-custom'}">${a.plat}</span></td><td style="font-size:12.5px;color:var(--ink-mid)">${a.dept}</td><td class="lb-runs">${a.runs.toLocaleString()}</td><td class="lb-cost">${a.users.toLocaleString()}</td><td class="lb-save">${hrs.toLocaleString()} hrs</td><td class="lb-cost">${fmtDollar(mc)}</td><td style="font-size:12px;color:var(--ink-mid)">$${cph.toFixed(2)}/hr</td></tr>`;
+  }).join('');
+}
+
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast-el');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+renderDiscover();
+</script>
+</body>
+</html>

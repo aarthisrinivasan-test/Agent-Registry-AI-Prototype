@@ -1,0 +1,6 @@
+run = "echo 'Open index.html in the browser pane'"
+language = "html"
+entrypoint = "index.html"
+
+[nix]
+channel = "stable-23_11"
